@@ -39,15 +39,13 @@ def test_saving_again_updates_values(tmp_path):
     assert stored["value"].iloc[-1] == 99.0
 
 
-def test_missing_values_are_stored_as_null(tmp_path):
+def test_missing_values_are_not_stored(tmp_path):
     con = storage.get_connection(tmp_path / "test.duckdb")
-    storage.save_raw(con, make_df([1.0, np.nan, 3.0]), "test_series")
 
-    nulls = con.execute(
-        "SELECT COUNT(*) FROM raw_observations WHERE value IS NULL"
-    ).fetchone()[0]
+    written = storage.save_raw(con, make_df([1.0, np.nan, 3.0]), "test_series")
 
-    assert nulls == 1
+    assert written == 2
+    assert count_rows(con) == 2
 
 def test_last_date_of_a_series(tmp_path):
     con = storage.get_connection(tmp_path / "test.duckdb")

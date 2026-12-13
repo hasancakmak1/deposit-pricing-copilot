@@ -64,7 +64,7 @@ def main() -> int:
         "Weekly table: %d weeks, %s to %s",
         len(weekly), weekly.index.min().date(), weekly.index.max().date(),
     )
-    print(weekly.tail(3).T.round(2).to_string())
+    print(weekly.tail(3).T.to_string(float_format=lambda x: f"{x:,.2f}"))
 
     if failed:
         logger.error("Failed series: %s", ", ".join(failed))

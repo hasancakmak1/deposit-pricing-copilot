@@ -45,3 +45,6 @@ observations: 04-12-2026 for weekly series, 11-12-2026 for daily series).
 - **E:** Values are in TRY thousand, not TRY million
   (20,646,249,558 thousand TRY ≈ 20.6 trillion TRY on 04-12-2026).
   This series only starts in mid-2024, so it gives a short history.
+- **F:** Requests over 1000 observations do not fail: EVDS silently returns only the most recent 1000.
+- **Empty values:** EVDS returns rows with empty values for dates before a
+  series starts and for public holidays. The pipeline does not store them.

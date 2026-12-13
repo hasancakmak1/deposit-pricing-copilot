@@ -26,7 +26,12 @@ def get_connection(db_path: Path = DB_PATH) -> duckdb.DuckDBPyConnection:
 
 
 def save_raw(con: duckdb.DuckDBPyConnection, df: pd.DataFrame, series_name: str) -> int:
-    """Insert new observations and update existing ones. Returns the number of rows written."""
+    """Insert new observations and update existing ones. Returns the number of rows written.
+
+    Rows without a value are skipped: EVDS returns empty rows for dates before a
+    series starts and for public holidays.
+    """
+    df = df.dropna(subset=[series_name])
     if df.empty:
         return 0
 
