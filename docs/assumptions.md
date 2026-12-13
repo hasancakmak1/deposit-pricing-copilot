@@ -15,3 +15,8 @@ bank itself is an assumption listed here. The values live in `models/bank.py`.
 - A2 could be calibrated from the demand / time deposit breakdown in the
   EVDS data group `bie_hpbitablo3`.
 - A bank using this tool would replace A1–A4 with its own balance sheet data.
+
+| A5 | Capture ratio at the market rate | 1.0 | A bank that pays the market rate keeps its market share. |
+| A6 | Floor of the demand curve | 0.4 | About 40% of customers stay even at a much lower rate (salary accounts, habit, convenience). |
+| A7 | Cap of the demand curve | 1.6 | Only a limited number of customers move their money for a better rate. |
+| A8 | Steepness of the demand curve | 0.8 per point | +1 point of spread brings about 23% more deposits; the effect gets smaller after that. Same for all maturities. |
