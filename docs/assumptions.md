@@ -20,3 +20,6 @@ bank itself is an assumption listed here. The values live in `models/bank.py`.
 | A6 | Floor of the demand curve | 0.4 | About 40% of customers stay even at a much lower rate (salary accounts, habit, convenience). |
 | A7 | Cap of the demand curve | 1.6 | Only a limited number of customers move their money for a better rate. |
 | A8 | Steepness of the demand curve | 0.8 per point | +1 point of spread brings about 23% more deposits; the effect gets smaller after that. Same for all maturities. |
+| A9 | Funding need | maturing deposits × (1 + growth), growth 0% by default | No loan plan is modelled, so the neutral target keeps the bank's size. |
+| A10 | Minimum term share | 25% of collected deposits longer than 1 month | Limits rollover (liquidity) risk. At market rates the bank is at 21.4%. |
+| A11 | Spread limit | ±3 points around the market rate | Blocks odd recommendations. A judgment call: public data has no bank-level dispersion. |
