@@ -10,3 +10,6 @@ SERIES = {
     "tlref": "TP.BISTTLREF.ORAN",
     "sector_tl_deposits": "TP.HPBITABLO3.1",
 }
+
+# Series published every business day. All other series are weekly (Friday).
+DAILY_SERIES = {"funding_cost", "tlref"}
