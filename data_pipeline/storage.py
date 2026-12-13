@@ -1,5 +1,6 @@
 """Store pipeline data in a local DuckDB database."""
 
+from datetime import date
 from pathlib import Path
 
 import duckdb
@@ -57,6 +58,25 @@ def load_raw(con: duckdb.DuckDBPyConnection, series_name: str) -> pd.DataFrame:
         [series_name],
     ).df()
 
+def last_date(con: duckdb.DuckDBPyConnection, series_name: str) -> date | None:
+    """Return the most recent stored date of a series, or None if it is not stored yet."""
+    return con.execute(
+        "SELECT MAX(date) FROM raw_observations WHERE series_name = ?", [series_name]
+    ).fetchall()[0][0]
+
+
+def load_all_raw(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """Read every stored observation in long format."""
+    return con.execute(
+        "SELECT series_name, date, value FROM raw_observations ORDER BY series_name, date"
+    ).df()
+
+
+def save_weekly(con: duckdb.DuckDBPyConnection, weekly: pd.DataFrame) -> None:
+    """Replace the weekly modelling table with a freshly built one."""
+    con.register("weekly_df", weekly.reset_index())
+    con.execute("CREATE OR REPLACE TABLE weekly_market AS SELECT * FROM weekly_df")
+    con.unregister("weekly_df")
 
 if __name__ == "__main__":
     from data_pipeline.fetch import fetch_series
