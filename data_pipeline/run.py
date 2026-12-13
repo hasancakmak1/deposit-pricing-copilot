@@ -4,6 +4,7 @@ import argparse
 import logging
 import sys
 from datetime import date, timedelta
+from pathlib import Path
 
 from data_pipeline import storage, transform
 from data_pipeline.fetch import DATE_FORMAT, fetch_series
@@ -46,6 +47,7 @@ def update_raw(con, today: date, full: bool) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Update the deposit pricing data pipeline.")
     parser.add_argument("--full", action="store_true", help="download the whole history again")
+    parser.add_argument("--export", type=Path, help="also write the weekly table to this CSV file")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -66,11 +68,15 @@ def main() -> int:
     )
     print(weekly.tail(3).T.to_string(float_format=lambda x: f"{x:,.2f}"))
 
+    if args.export:
+        args.export.parent.mkdir(parents=True, exist_ok=True)
+        weekly.to_csv(args.export, float_format="%.4f")
+        logger.info("Weekly table exported to %s", args.export)
+
     if failed:
         logger.error("Failed series: %s", ", ".join(failed))
         return 1
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
