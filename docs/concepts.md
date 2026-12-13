@@ -22,5 +22,5 @@ Price Elasticity of Deposits measures how customer deposit volumes respond to ch
 
 ## 6. Interest Rate Pass-Through
 
-Interest Rate Pass-Through measures how much and how quickly changes in policy or market interest rates are reflected in deposit rates. In this project, we use it to determine how much and when banks should adjust their deposit rates to remain competitive and profitable.
+Interest Rate Pass-Through measures how much and how quickly changes in the policy rate are reflected in market deposit rates. It has two dimensions: degree (what share of the policy rate change is passed on) and speed (how many weeks it takes). In this project, we use it to forecast competitors' (market) deposit rates and to run policy rate scenarios. The bank's own deposit rates are decided by the optimization engine.
 
