@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 
+from datetime import date
 from data_pipeline import storage
 
 
@@ -47,3 +48,24 @@ def test_missing_values_are_stored_as_null(tmp_path):
     ).fetchone()[0]
 
     assert nulls == 1
+
+def test_last_date_of_a_series(tmp_path):
+    con = storage.get_connection(tmp_path / "test.duckdb")
+    assert storage.last_date(con, "test_series") is None
+
+    storage.save_raw(con, make_df([1.0, 2.0, 3.0]), "test_series")
+
+    assert storage.last_date(con, "test_series") == date(2026, 1, 16)
+
+
+def test_saving_weekly_table_replaces_it(tmp_path):
+    con = storage.get_connection(tmp_path / "test.duckdb")
+    weekly = pd.DataFrame(
+        {"deposit_rate_3m": [45.0, 46.0]},
+        index=pd.DatetimeIndex(pd.to_datetime(["2026-01-09", "2026-01-16"]), name="week_end"),
+    )
+
+    storage.save_weekly(con, weekly)
+    storage.save_weekly(con, weekly)
+
+    assert con.execute("SELECT COUNT(*) FROM weekly_market").fetchone()[0] == 2
