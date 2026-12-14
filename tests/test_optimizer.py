@@ -63,7 +63,7 @@ def test_impossible_need_is_reported():
     result = optimize(make_problem(growth=1.0))
 
     assert not result.feasible
-    assert "cannot be met" in result.message
+    assert "funding need" in result.message
     assert set(result.at_spread_limit) == {"1m", "3m"}
 
 
@@ -73,3 +73,10 @@ def test_result_can_be_written_as_json():
     text = json.dumps(data)
 
     assert json.loads(text)["buckets"][0]["bucket"] == "1m"
+
+def test_every_violated_constraint_is_named():
+    # Doubling the need is impossible, and 90% term funding is impossible too.
+    result = optimize(make_problem(growth=1.0, min_term_share=0.9))
+
+    assert "funding need" in result.message
+    assert "minimum term share" in result.message

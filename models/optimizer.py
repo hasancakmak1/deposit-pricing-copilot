@@ -123,13 +123,16 @@ def optimize(problem: PricingProblem) -> PricingResult:
     total = float(volumes.sum())
 
     # Check the constraints ourselves instead of trusting the solver's flag alone.
-    feasible = need_gap(rates) >= -TOLERANCE and term_gap(rates) >= -TOLERANCE
+    violated = []
+    if need_gap(rates) < -TOLERANCE:
+        violated.append("funding need")
+    if term_gap(rates) < -TOLERANCE:
+        violated.append("minimum term share")
+    feasible = not violated
     if feasible:
         message = "Funding need met at minimum cost."
-    elif need_gap(rates) < -TOLERANCE:
-        message = "Funding need cannot be met within the spread limit."
     else:
-        message = "Minimum term share cannot be met within the spread limit."
+        message = f"Cannot meet the {' and the '.join(violated)} within the spread limit."
 
     table = pd.DataFrame(
         {
