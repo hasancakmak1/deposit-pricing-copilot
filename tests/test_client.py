@@ -76,3 +76,16 @@ def test_history_sends_the_limit(monkeypatch):
     assert client.history(limit=5) == []
     assert sent["url"].endswith("/history")
     assert sent["kwargs"]["params"] == {"limit": 5}
+
+def test_in_process_mode_needs_no_server(monkeypatch):
+    monkeypatch.setattr(client, "IN_PROCESS", True)
+
+    assert client.health() == {"status": "ok"}
+
+
+def test_in_process_mode_shows_api_errors(monkeypatch, tmp_path):
+    monkeypatch.setattr(client, "IN_PROCESS", True)
+    monkeypatch.chdir(tmp_path)  # empty folder: no market data
+
+    with pytest.raises(client.APIError, match="503"):
+        client.market()
