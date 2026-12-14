@@ -82,3 +82,15 @@ class RecommendationPackage(BaseModel):
     recommendation: Recommendation
     sensitivity: Sensitivity
     warnings: list[str]
+
+
+
+class HistoryEntry(BaseModel):
+    """Short record of one past recommendation."""
+
+    generated_at: str
+    week_end: str
+    settings: Settings
+    feasible: bool
+    average_rate: float
+    rates: dict[str, float]
