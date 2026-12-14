@@ -38,3 +38,28 @@ def market_frame(market: dict) -> pd.DataFrame:
     frame = pd.DataFrame(market["data"])
     frame["week_end"] = pd.to_datetime(frame["week_end"])
     return frame.set_index("week_end")[list(SERIES_NAMES)].rename(columns=SERIES_NAMES)
+
+
+
+def scenario_path(result: dict) -> pd.DataFrame:
+    """Expected market rate per term for each week after the change, for a line chart."""
+    rows = {step["week"]: step["rates"] for step in result["market_path"]}
+    frame = pd.DataFrame.from_dict(rows, orient="index").rename(columns=BUCKET_NAMES)
+    frame.index.name = "Weeks after the change"
+    return frame
+
+
+def scenario_table(result: dict) -> pd.DataFrame:
+    """Market and recommended rates today and after the change, one row per term."""
+    today, after = result["today"], result["after"]
+    rows = []
+    for name in today["recommended_rates"]:
+        rows.append({
+            "Term": BUCKET_NAMES.get(name, name),
+            "Market today (%)": today["market_rates"][name],
+            "Market after (%)": after["market_rates"][name],
+            "Recommended today (%)": today["recommended_rates"][name],
+            "Recommended after (%)": after["recommended_rates"][name],
+            "Change (points)": after["recommended_rates"][name] - today["recommended_rates"][name],
+        })
+    return pd.DataFrame(rows).round(2)

@@ -36,3 +36,8 @@ def market(weeks: int = 52) -> dict:
 
 def recommend(settings: dict) -> dict:
     return _call("POST", "/recommend", json=settings)
+
+
+
+def scenario(settings: dict) -> dict:
+    return _call("POST", "/scenario", json=settings)

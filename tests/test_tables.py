@@ -4,7 +4,7 @@ import math
 
 import pandas as pd
 
-from dashboard.tables import SERIES_NAMES, bucket_table, market_frame
+from dashboard.tables import SERIES_NAMES, bucket_table, market_frame, scenario_path, scenario_table
 
 
 def make_package():
@@ -47,3 +47,37 @@ def test_missing_values_stay_empty():
 
     assert math.isnan(frame["3-month deposit"].iloc[-1])
     assert frame["CBRT funding cost"].iloc[-1] == 40.0
+
+
+
+def make_scenario():
+    return {
+        "market_path": [
+            {"week": 0, "rates": {"1m": 43.15, "3m": 43.51}},
+            {"week": 1, "rates": {"1m": 43.07, "3m": 43.38}},
+        ],
+        "today": {
+            "market_rates": {"1m": 43.44, "3m": 44.15},
+            "recommended_rates": {"1m": 43.2533, "3m": 44.7763},
+        },
+        "after": {
+            "market_rates": {"1m": 42.71, "3m": 43.24},
+            "recommended_rates": {"1m": 42.5197, "3m": 43.8747},
+        },
+    }
+
+
+def test_scenario_path_has_one_row_per_week_and_one_column_per_term():
+    frame = scenario_path(make_scenario())
+
+    assert list(frame.index) == [0, 1]
+    assert list(frame.columns) == ["1 month", "3 months"]
+    assert frame.loc[1, "3 months"] == 43.38
+
+
+def test_scenario_table_shows_the_change_in_the_recommendation():
+    row = scenario_table(make_scenario()).set_index("Term").loc["3 months"]
+
+    assert row["Recommended today (%)"] == 44.78
+    assert row["Recommended after (%)"] == 43.87
+    assert row["Change (points)"] == -0.9

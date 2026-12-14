@@ -4,11 +4,11 @@ Start the API first, then in a second terminal:
     python -m streamlit run dashboard/app.py
 """
 
-import streamlit as st
+import streamlit as alt
 
 from dashboard import client
 from dashboard.client import APIError
-from dashboard.tables import SERIES_NAMES, bucket_table, market_frame
+from dashboard.tables import SERIES_NAMES, bucket_table, market_frame, scenario_path, scenario_table
 
 PERIODS = {"1 year": 52, "2 years": 104, "5 years": 260, "10 years": 520}
 
@@ -28,6 +28,30 @@ def get_market(weeks: int) -> dict:
     return client.market(weeks)
 
 
+@st.cache_data(ttl=300, show_spinner="Running the scenario...")
+def get_scenario(shock: float, weeks: int, growth: float, min_term_share: float, max_spread: float) -> dict:
+    settings = {"growth": growth, "min_term_share": min_term_share, "max_spread": max_spread}
+    return client.scenario({"shock": shock, "weeks": weeks, **settings})
+
+
+
+def zoomed_line_chart(frame, x_title: str):
+    """Line chart whose y-axis covers only the data, so small changes are visible."""
+    x_field = frame.index.name
+    data = frame.reset_index().melt(id_vars=x_field, var_name="Series", value_name="Rate")
+    chart = (
+        alt.Chart(data)
+        .mark_line(point=True)
+        .encode(
+            x=alt.X(field=x_field, type="quantitative", title=x_title,
+                    scale=alt.Scale(domain=[0, int(frame.index.max())], nice=False), axis=alt.Axis(tickMinStep=1)),
+            y=alt.Y(field="Rate", type="quantitative", title="% per year", scale=alt.Scale(zero=False)),
+            color=alt.Color(field="Series", type="nominal", title=None),
+            tooltip=[alt.Tooltip(field=x_field, title="Week"), "Series:N", alt.Tooltip(field="Rate", format=".2f")],
+        )
+    )
+    st.altair_chart(chart)
+
 with st.sidebar:
     st.header("Settings")
     with st.form("settings"):
@@ -44,7 +68,7 @@ except APIError as error:
     st.error(f"{error}\n\nIs the API running? Start it in another terminal: `uvicorn api.main:app --reload`")
     st.stop()
 
-week_tab, market_tab = st.tabs(["This week", "Market"])
+week_tab, market_tab, scenario_tab = st.tabs(["This week", "Market", "Scenario"])
 
 with week_tab:
     recommendation = package["recommendation"]
@@ -85,4 +109,36 @@ with market_tab:
     st.caption(
         "Weekly averages from CBRT EVDS. Deposit rates for the latest week appear after EVDS publishes them, "
         "so the deposit lines can end one week before the others."
+    )
+
+with scenario_tab:
+    st.subheader("What if the CBRT funding cost changes?")
+    st.caption("The change is permanent and everything else stays the same. Pricing settings come from the sidebar.")
+    with st.form("scenario"):
+        left, right = st.columns(2)
+        shock = left.slider("Change in the funding cost (points)", -10.0, 10.0, -1.0, step=0.25)
+        weeks = right.slider("Weeks to show", 1, 12, 8)
+        st.form_submit_button("Run scenario")
+    try:
+        result = get_scenario(shock, weeks, growth / 100, min_term_share / 100, max_spread)
+    except APIError as error:
+        st.error(str(error))
+        st.stop()
+
+    for warning in result["warnings"]:
+        st.warning(warning)
+
+    today, after = result["today"]["average_rate"], result["after"]["average_rate"]
+    col1, col2 = st.columns(2)
+    col1.metric("Average recommended rate today", f"{today:.2f}%")
+    col2.metric(
+        f"After {result['weeks']} weeks", f"{after:.2f}%", delta=f"{after - today:+.2f} points", delta_color="off"
+    )
+
+    st.markdown("**Expected market rates, week by week**")
+        zoomed_line_chart(scenario_path(result), x_title="Weeks after the change")
+    st.dataframe(scenario_table(result), hide_index=True)
+    st.caption(
+        "Market paths come from the pass-through model (notebook 04). "
+        "The model looks back 4 weeks, so after week 4 it expects no further change."
     )
