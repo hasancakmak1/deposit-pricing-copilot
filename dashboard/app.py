@@ -4,7 +4,8 @@ Start the API first, then in a second terminal:
     python -m streamlit run dashboard/app.py
 """
 
-import streamlit as alt
+import altair as alt
+import streamlit as st
 
 from dashboard import client
 from dashboard.client import APIError
@@ -34,7 +35,6 @@ def get_scenario(shock: float, weeks: int, growth: float, min_term_share: float,
     return client.scenario({"shock": shock, "weeks": weeks, **settings})
 
 
-
 def zoomed_line_chart(frame, x_title: str):
     """Line chart whose y-axis covers only the data, so small changes are visible."""
     x_field = frame.index.name
@@ -51,6 +51,7 @@ def zoomed_line_chart(frame, x_title: str):
         )
     )
     st.altair_chart(chart)
+
 
 with st.sidebar:
     st.header("Settings")
@@ -136,7 +137,7 @@ with scenario_tab:
     )
 
     st.markdown("**Expected market rates, week by week**")
-        zoomed_line_chart(scenario_path(result), x_title="Weeks after the change")
+    zoomed_line_chart(scenario_path(result), x_title="Weeks after the change")
     st.dataframe(scenario_table(result), hide_index=True)
     st.caption(
         "Market paths come from the pass-through model (notebook 04). "
