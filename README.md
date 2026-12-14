@@ -11,6 +11,10 @@ It uses public data from the Central Bank of the Republic of Türkiye (CBRT).
 It suggests a rate for each deposit term and explains the advice in simple English.
 An AI model writes the explanation, and the code checks every number before anyone sees it.
 
+**Live demo: [deposit-pricing-copilot-hc.streamlit.app](https://deposit-pricing-copilot-hc.streamlit.app/)**
+The free host puts the app to sleep after 12 hours without visitors. If you see a sleep screen,
+click the button and wait about a minute. The online demo has no AI model, so it shows the ready text.
+
 ![Dashboard](docs/images/dashboard.png)
 
 > This is an independent, educational project. It uses only public data and a made-up bank
@@ -172,4 +176,4 @@ I built this project as an Industrial Engineering student. An AI assistant helpe
 and explanations. I checked every step with tests and real data, and I recorded the mistakes I found
 in the AI's code in [AI_LOG.md](AI_LOG.md).
 
-**Author:** Hasan Çakmak, Industrial Engineering, Marmara University
+**Author:** Hasan Çakmak, Industrial Engineering, Marmara University

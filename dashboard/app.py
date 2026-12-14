@@ -165,8 +165,10 @@ with explain_tab:
         "The language model runs on this computer (Ollama). Its text is shown only if every number, "
         "direction and warning passes the validator. Otherwise the template text is shown."
     )
+    if client.IN_PROCESS:
+        st.info("This online demo has no language model, so the template text is shown. Run the project on your own computer with Ollama to see the AI text.")
     with st.form("explain"):
-        use_llm = st.checkbox("Use the local language model", value=True)
+        use_llm = st.checkbox("Use the local language model", value=not client.IN_PROCESS)
         if st.form_submit_button("Write explanation"):
             st.session_state["explain_request"] = (growth / 100, min_term_share / 100, max_spread, use_llm)
 
@@ -205,4 +207,4 @@ with history_tab:
     if entries:
         st.dataframe(history_table(entries), hide_index=True)
     else:
-        st.info("No recommendations saved yet.")
+        st.info("No recommendations saved yet.")

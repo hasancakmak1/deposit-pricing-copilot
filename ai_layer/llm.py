@@ -73,7 +73,7 @@ def ask_ollama(system: str, prompt: str, model: str = OLLAMA_MODEL, url: str = O
         )
         response.raise_for_status()
     except requests.RequestException as error:
-        raise LLMError(f"Ollama did not answer at {url}: {error}") from error
+        raise LLMError(f"Ollama did not answer at {url}.") from error
 
     text = response.json().get("message", {}).get("content", "").strip()
     if not text:
@@ -100,4 +100,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main()
