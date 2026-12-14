@@ -9,14 +9,21 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import RedirectResponse
 
 from api import history
-from api.schemas import HistoryEntry, RecommendationPackage, RecommendRequest
+from api.schemas import (
+    HistoryEntry,
+    RecommendationPackage,
+    RecommendRequest,
+    ScenarioRequest,
+    ScenarioResult,
+)
 from models.recommend import recommend
+from models.scenario import run_scenario
 
 WEEKLY_PATH = Path("data") / "weekly_market.csv"
 
 app = FastAPI(
     title="Deposit Pricing Copilot API",
-    version="0.3.0",
+    version="0.4.0",
     description="Market data and weekly deposit pricing recommendations for a synthetic bank.",
 )
 
@@ -72,3 +79,16 @@ def recommendation_history(
 ) -> list[dict]:
     """Past recommendations, newest first. Every call to /recommend is logged."""
     return [history.summarize(package) for package in history.load(limit)]
+
+
+@app.post("/scenario", response_model=ScenarioResult)
+def scenario(request: ScenarioRequest) -> dict:
+    """What if the funding cost changes permanently? Market paths and the recommendation before and after."""
+    return run_scenario(
+        load_weekly(),
+        shock=request.shock,
+        weeks=request.weeks,
+        growth=request.growth,
+        min_term_share=request.min_term_share,
+        max_spread=request.max_spread,
+    )

@@ -94,3 +94,36 @@ class HistoryEntry(BaseModel):
     feasible: bool
     average_rate: float
     rates: dict[str, float]
+
+
+
+class ScenarioRequest(RecommendRequest):
+    """A permanent change in the CBRT funding cost, plus the usual pricing settings."""
+
+    shock: float = Field(
+        ..., ge=-10.0, le=10.0, description="Change in the funding cost in points, e.g. -1 for a 100 bp cut."
+    )
+    weeks: int = Field(8, ge=1, le=12, description="How many weeks after the change to show.")
+
+
+class MarketStep(BaseModel):
+    week: int
+    rates: dict[str, float]
+
+
+class ScenarioSnapshot(BaseModel):
+    market_rates: dict[str, float]
+    recommended_rates: dict[str, float]
+    average_rate: float
+    feasible: bool
+
+
+class ScenarioResult(BaseModel):
+    week_end: str
+    shock: float
+    weeks: int
+    model_r_squared: dict[str, float]
+    market_path: list[MarketStep]
+    today: ScenarioSnapshot
+    after: ScenarioSnapshot
+    warnings: list[str]
