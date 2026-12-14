@@ -127,3 +127,23 @@ class ScenarioResult(BaseModel):
     today: ScenarioSnapshot
     after: ScenarioSnapshot
     warnings: list[str]
+
+
+
+class ExplainRequest(RecommendRequest):
+    """Pricing settings, plus whether to ask the local language model."""
+
+    use_llm: bool = Field(True, description="Ask the local language model. If false, the template text is used.")
+
+
+class Explanation(BaseModel):
+    """The text shown to the user, and how it was made."""
+
+    week_end: str
+    source: Literal["llm", "template"]
+    text: str
+    model: str | None = None
+    note: str
+    problems: list[str]
+    rejected_text: str | None = None
+    warnings: list[str]

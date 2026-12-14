@@ -8,8 +8,11 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import RedirectResponse
 
+from ai_layer.explain import explain
 from api import history
 from api.schemas import (
+    ExplainRequest,
+    Explanation,
     HistoryEntry,
     RecommendationPackage,
     RecommendRequest,
@@ -23,7 +26,7 @@ WEEKLY_PATH = Path("data") / "weekly_market.csv"
 
 app = FastAPI(
     title="Deposit Pricing Copilot API",
-    version="0.4.0",
+    version="0.5.0",
     description="Market data and weekly deposit pricing recommendations for a synthetic bank.",
 )
 
@@ -92,3 +95,15 @@ def scenario(request: ScenarioRequest) -> dict:
         min_term_share=request.min_term_share,
         max_spread=request.max_spread,
     )
+
+
+@app.post("/explain", response_model=Explanation)
+def explain_recommendation(request: ExplainRequest) -> dict:
+    """This week's recommendation in plain English. Language model text is only shown if it passes the validator."""
+    package = recommend(
+        load_weekly(),
+        growth=request.growth,
+        min_term_share=request.min_term_share,
+        max_spread=request.max_spread,
+    )
+    return explain(package, use_llm=request.use_llm)

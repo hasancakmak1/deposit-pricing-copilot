@@ -7,6 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
+from ai_layer import explain as explain_module
+from ai_layer.llm import LLMError
 
 REAL_DATA = Path(__file__).resolve().parent.parent / "data" / "weekly_market.csv"
 client = TestClient(app)
@@ -95,3 +97,25 @@ def test_rate_cut_lowers_the_recommendation(workdir):
     assert response.status_code == 200
     assert len(body["market_path"]) == 9  # weeks 0..8
     assert body["after"]["average_rate"] < body["today"]["average_rate"]
+
+
+
+def test_explain_without_llm_returns_the_template(workdir):
+    response = client.post("/explain", json={"use_llm": False})
+    body = response.json()
+
+    assert response.status_code == 200
+    assert body["source"] == "template"
+    assert body["text"].startswith("Deposit pricing for the week ending")
+
+
+def test_explain_falls_back_when_the_model_is_down(workdir, monkeypatch):
+    def model_down(facts, model):
+        raise LLMError("Ollama did not answer")
+
+    monkeypatch.setattr(explain_module, "write_llm", model_down)
+
+    body = client.post("/explain", json={}).json()
+
+    assert body["source"] == "template"
+    assert "not available" in body["note"]
