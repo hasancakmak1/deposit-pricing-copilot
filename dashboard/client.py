@@ -41,3 +41,12 @@ def recommend(settings: dict) -> dict:
 
 def scenario(settings: dict) -> dict:
     return _call("POST", "/scenario", json=settings)
+
+
+
+def explain(settings: dict) -> dict:
+    return _call("POST", "/explain", json=settings)
+
+
+def history(limit: int = 20) -> list:
+    return _call("GET", "/history", params={"limit": limit})

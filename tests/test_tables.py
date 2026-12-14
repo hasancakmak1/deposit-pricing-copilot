@@ -4,8 +4,14 @@ import math
 
 import pandas as pd
 
-from dashboard.tables import SERIES_NAMES, bucket_table, market_frame, scenario_path, scenario_table
-
+from dashboard.tables import (
+    SERIES_NAMES,
+    bucket_table,
+    history_table,
+    market_frame,
+    scenario_path,
+    scenario_table,
+)
 
 def make_package():
     return {
@@ -81,3 +87,26 @@ def test_scenario_table_shows_the_change_in_the_recommendation():
     assert row["Recommended today (%)"] == 44.78
     assert row["Recommended after (%)"] == 43.87
     assert row["Change (points)"] == -0.9
+
+
+
+def test_history_table_shows_settings_in_percent_and_one_column_per_term():
+    entries = [{
+        "generated_at": "2026-12-14T11:56:24+00:00",
+        "week_end": "2026-12-11",
+        "settings": {"growth": 0.1, "min_term_share": 0.25, "max_spread": 3.0, "steepness": 0.8},
+        "feasible": True,
+        "average_rate": 44.0157,
+        "rates": {"1m": 43.652, "3m": 45.368},
+    }]
+
+    row = history_table(entries).iloc[0]
+
+    assert row["Saved at (UTC)"] == "2026-12-14 11:56"
+    assert row["Growth target (%)"] == 10.0
+    assert row["Average rate (%)"] == 44.02
+    assert row["3 months (%)"] == 45.37
+
+
+def test_empty_history_gives_empty_table():
+    assert history_table([]).empty

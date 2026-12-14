@@ -61,3 +61,18 @@ def test_error_detail_from_the_api_is_shown(monkeypatch):
 
     with pytest.raises(client.APIError, match="503: Market data is not available"):
         client.market()
+
+
+
+def test_history_sends_the_limit(monkeypatch):
+    sent = {}
+
+    def fake_request(method, url, timeout, **kwargs):
+        sent.update(url=url, kwargs=kwargs)
+        return FakeResponse(200, [])
+
+    monkeypatch.setattr(client.requests, "request", fake_request)
+
+    assert client.history(limit=5) == []
+    assert sent["url"].endswith("/history")
+    assert sent["kwargs"]["params"] == {"limit": 5}

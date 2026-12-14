@@ -63,3 +63,23 @@ def scenario_table(result: dict) -> pd.DataFrame:
             "Change (points)": after["recommended_rates"][name] - today["recommended_rates"][name],
         })
     return pd.DataFrame(rows).round(2)
+
+
+
+def history_table(entries: list[dict]) -> pd.DataFrame:
+    """One row per saved recommendation, newest first, with its settings and rates."""
+    rows = []
+    for entry in entries:
+        settings = entry["settings"]
+        row = {
+            "Saved at (UTC)": entry["generated_at"][:16].replace("T", " "),
+            "Week": entry["week_end"],
+            "Growth target (%)": settings["growth"] * 100,
+            "Min. term share (%)": settings["min_term_share"] * 100,
+            "Max. spread (points)": settings["max_spread"],
+            "Feasible": entry["feasible"],
+            "Average rate (%)": entry["average_rate"],
+        }
+        row.update({f"{BUCKET_NAMES.get(name, name)} (%)": rate for name, rate in entry["rates"].items()})
+        rows.append(row)
+    return pd.DataFrame(rows).round(2)

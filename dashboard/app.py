@@ -9,7 +9,14 @@ import streamlit as st
 
 from dashboard import client
 from dashboard.client import APIError
-from dashboard.tables import SERIES_NAMES, bucket_table, market_frame, scenario_path, scenario_table
+from dashboard.tables import (
+    SERIES_NAMES,
+    bucket_table,
+    history_table,
+    market_frame,
+    scenario_path,
+    scenario_table,
+)
 
 PERIODS = {"1 year": 52, "2 years": 104, "5 years": 260, "10 years": 520}
 
@@ -33,6 +40,12 @@ def get_market(weeks: int) -> dict:
 def get_scenario(shock: float, weeks: int, growth: float, min_term_share: float, max_spread: float) -> dict:
     settings = {"growth": growth, "min_term_share": min_term_share, "max_spread": max_spread}
     return client.scenario({"shock": shock, "weeks": weeks, **settings})
+
+
+@st.cache_data(ttl=300, show_spinner="Writing the explanation (the language model can take a few seconds)...")
+def get_explanation(growth: float, min_term_share: float, max_spread: float, use_llm: bool) -> dict:
+    settings = {"growth": growth, "min_term_share": min_term_share, "max_spread": max_spread}
+    return client.explain({**settings, "use_llm": use_llm})
 
 
 def zoomed_line_chart(frame, x_title: str):
@@ -69,7 +82,9 @@ except APIError as error:
     st.error(f"{error}\n\nIs the API running? Start it in another terminal: `uvicorn api.main:app --reload`")
     st.stop()
 
-week_tab, market_tab, scenario_tab = st.tabs(["This week", "Market", "Scenario"])
+week_tab, market_tab, scenario_tab, explain_tab, history_tab = st.tabs(
+    ["This week", "Market", "Scenario", "Explanation", "History"]
+)
 
 with week_tab:
     recommendation = package["recommendation"]
@@ -143,3 +158,51 @@ with scenario_tab:
         "Market paths come from the pass-through model (notebook 04). "
         "The model looks back 4 weeks, so after week 4 it expects no further change."
     )
+
+with explain_tab:
+    st.subheader("This week's advice in plain English")
+    st.caption(
+        "The language model runs on this computer (Ollama). Its text is shown only if every number, "
+        "direction and warning passes the validator. Otherwise the template text is shown."
+    )
+    with st.form("explain"):
+        use_llm = st.checkbox("Use the local language model", value=True)
+        if st.form_submit_button("Write explanation"):
+            st.session_state["explain_request"] = (growth / 100, min_term_share / 100, max_spread, use_llm)
+
+    if "explain_request" in st.session_state:
+        try:
+            explanation = get_explanation(*st.session_state["explain_request"])
+        except APIError as error:
+            st.error(str(error))
+            st.stop()
+
+        if explanation["source"] == "llm":
+            st.success(f"Written by the language model ({explanation['model']}) and checked by the validator.")
+        else:
+            st.info(explanation["note"])
+        for warning in explanation["warnings"]:
+            st.warning(warning)
+
+        st.markdown(explanation["text"])
+
+        if explanation["problems"]:
+            with st.expander("Why the language model's text was not used"):
+                for problem in explanation["problems"]:
+                    st.markdown(f"- {problem}")
+                st.markdown("**Rejected text:**")
+                st.text(explanation["rejected_text"])
+
+with history_tab:
+    st.subheader("Saved recommendations")
+    st.caption("Every recommendation calculated with new settings is saved by the API. Newest first.")
+    try:
+        entries = client.history(limit=20)
+    except APIError as error:
+        st.error(str(error))
+        st.stop()
+
+    if entries:
+        st.dataframe(history_table(entries), hide_index=True)
+    else:
+        st.info("No recommendations saved yet.")
