@@ -5,26 +5,35 @@ from pathlib import Path
 from typing import Annotated
 
 import pandas as pd
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import RedirectResponse
+
+from api.schemas import RecommendationPackage, RecommendRequest
+from models.recommend import recommend
 
 WEEKLY_PATH = Path("data") / "weekly_market.csv"
 
 app = FastAPI(
     title="Deposit Pricing Copilot API",
-    version="0.1.0",
+    version="0.2.0",
     description="Market data and weekly deposit pricing recommendations for a synthetic bank.",
 )
 
 
 def load_weekly() -> pd.DataFrame:
     """Read the weekly market table produced by the data pipeline."""
+    if not WEEKLY_PATH.exists():
+        raise HTTPException(
+            status_code=503, detail="Market data is not available. Run the data pipeline first."
+        )
     return pd.read_csv(WEEKLY_PATH, parse_dates=["week_end"], index_col="week_end")
+
 
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
     """Send visitors of the home page to the interactive docs."""
     return RedirectResponse(url="/docs")
+
 
 @app.get("/health")
 def health() -> dict:
@@ -41,3 +50,14 @@ def market(
     recent["week_end"] = recent["week_end"].dt.strftime("%Y-%m-%d")
     records = json.loads(recent.to_json(orient="records"))
     return {"weeks": len(records), "latest_week": records[-1]["week_end"], "data": records}
+
+
+@app.post("/recommend", response_model=RecommendationPackage)
+def recommend_rates(request: RecommendRequest) -> dict:
+    """This week's deposit pricing recommendation for the given settings."""
+    return recommend(
+        load_weekly(),
+        growth=request.growth,
+        min_term_share=request.min_term_share,
+        max_spread=request.max_spread,
+    )
