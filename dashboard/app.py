@@ -4,13 +4,13 @@ Start the API first, then in a second terminal:
     python -m streamlit run dashboard/app.py
 """
 
-import pandas as pd
 import streamlit as st
 
 from dashboard import client
 from dashboard.client import APIError
+from dashboard.tables import SERIES_NAMES, bucket_table, market_frame
 
-BUCKET_NAMES = {"1m": "1 month", "3m": "3 months", "6m": "6 months", "1y": "1 year"}
+PERIODS = {"1 year": 52, "2 years": 104, "5 years": 260, "10 years": 520}
 
 st.set_page_config(page_title="Deposit Pricing Copilot", layout="wide")
 st.title("Deposit Pricing Copilot")
@@ -23,23 +23,9 @@ def get_recommendation(growth: float, min_term_share: float, max_spread: float) 
     return client.recommend({"growth": growth, "min_term_share": min_term_share, "max_spread": max_spread})
 
 
-def bucket_table(package: dict) -> pd.DataFrame:
-    """One row per deposit term, ready to show."""
-    market_rates = package["market"]["deposit_rates"]
-    ranges = package["sensitivity"]["spread_range"]
-    rows = []
-    for row in package["recommendation"]["buckets"]:
-        name = row["bucket"]
-        rows.append({
-            "Term": BUCKET_NAMES.get(name, name),
-            "Market rate (%)": row["market_rate"],
-            "Market rate source": market_rates[name]["source"],
-            "Recommended rate (%)": row["rate"],
-            "Spread (points)": row["spread"],
-            "Spread range (points)": f"{ranges[name]['min']:+.2f} to {ranges[name]['max']:+.2f}",
-            "New deposits (TRY bn)": row["volume_bn"],
-        })
-    return pd.DataFrame(rows).round(2)
+@st.cache_data(ttl=300, show_spinner="Loading market data...")
+def get_market(weeks: int) -> dict:
+    return client.market(weeks)
 
 
 with st.sidebar:
@@ -58,20 +44,45 @@ except APIError as error:
     st.error(f"{error}\n\nIs the API running? Start it in another terminal: `uvicorn api.main:app --reload`")
     st.stop()
 
-recommendation = package["recommendation"]
-st.subheader(f"Recommendation for the week ending {package['week_end']}")
+week_tab, market_tab = st.tabs(["This week", "Market"])
 
-for warning in package["warnings"]:
-    st.warning(warning)
+with week_tab:
+    recommendation = package["recommendation"]
+    st.subheader(f"Recommendation for the week ending {package['week_end']}")
 
-col1, col2, col3, col4 = st.columns(4)
-col1.metric("Average rate", f"{recommendation['average_rate']:.2f}%")
-col2.metric("Funding need", f"TRY {recommendation['funding_need_bn']:.1f} bn")
-col3.metric("Expected new deposits", f"TRY {recommendation['total_volume_bn']:.1f} bn")
-col4.metric("Term deposit share", f"{recommendation['term_share'] * 100:.0f}%")
+    for warning in package["warnings"]:
+        st.warning(warning)
 
-st.dataframe(bucket_table(package), hide_index=True)
-st.caption(
-    "Spread = recommended rate minus market rate. The spread range shows how the advice changes "
-    "if customers react more or less strongly to our rates."
-)
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Average rate", f"{recommendation['average_rate']:.2f}%")
+    col2.metric("Funding need", f"TRY {recommendation['funding_need_bn']:.1f} bn")
+    col3.metric("Expected new deposits", f"TRY {recommendation['total_volume_bn']:.1f} bn")
+    col4.metric("Term deposit share", f"{recommendation['term_share'] * 100:.0f}%")
+
+    st.dataframe(bucket_table(package), hide_index=True)
+    st.caption(
+        "Spread = recommended rate minus market rate. The spread range shows how the advice changes "
+        "if customers react more or less strongly to our rates."
+    )
+
+with market_tab:
+    st.subheader("Market rates")
+    left, right = st.columns([1, 2])
+    period = left.radio("Period", list(PERIODS), index=1, horizontal=True)
+    chosen = right.multiselect(
+        "Series", list(SERIES_NAMES.values()), default=["3-month deposit", "CBRT funding cost", "Policy rate"]
+    )
+    try:
+        frame = market_frame(get_market(PERIODS[period]))
+    except APIError as error:
+        st.error(str(error))
+        st.stop()
+
+    if chosen:
+        st.line_chart(frame[chosen], y_label="% per year")
+    else:
+        st.info("Choose at least one series.")
+    st.caption(
+        "Weekly averages from CBRT EVDS. Deposit rates for the latest week appear after EVDS publishes them, "
+        "so the deposit lines can end one week before the others."
+    )
