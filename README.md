@@ -1,7 +1,7 @@
 # Deposit Pricing Copilot
 
-[![Tests](https://github.com/hasancakmak1/deposit-pricing-copilot/actions/workflows/tests.yml/badge.svg)](https://github.com/hasancakmak1/deposit-pricing-copilot/actions/workflows/tests.yml)
-[![Weekly data update](https://github.com/hasancakmak1/deposit-pricing-copilot/actions/workflows/pipeline.yml/badge.svg)](https://github.com/hasancakmak1/deposit-pricing-copilot/actions/workflows/pipeline.yml)
+[![Tests](https://github.com/hasancakmakk/deposit-pricing-copilot/actions/workflows/tests.yml/badge.svg)](https://github.com/hasancakmakk/deposit-pricing-copilot/actions/workflows/tests.yml)
+[![Weekly data update](https://github.com/hasancakmakk/deposit-pricing-copilot/actions/workflows/pipeline.yml/badge.svg)](https://github.com/hasancakmakk/deposit-pricing-copilot/actions/workflows/pipeline.yml)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -102,7 +102,7 @@ and no data leaves the computer.
 You need Python 3.13. The data is already in this repository, so you do not need an API key.
 
 ```bash
-git clone https://github.com/hasancakmak1/deposit-pricing-copilot.git
+git clone https://github.com/hasancakmakk/deposit-pricing-copilot.git
 cd deposit-pricing-copilot
 python -m venv .venv
 .venv\Scripts\Activate.ps1        # Windows (PowerShell)
