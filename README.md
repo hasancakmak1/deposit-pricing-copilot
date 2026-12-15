@@ -5,20 +5,8 @@
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-A tool that helps a bank choose its deposit rates every week.
-
-It uses public data from the Central Bank of the Republic of Türkiye (CBRT).
-It suggests a rate for each deposit term and explains the advice in simple English.
-An AI model writes the explanation, and the code checks every number before anyone sees it.
-
-**Live demo: [deposit-pricing-copilot-hc.streamlit.app](https://deposit-pricing-copilot-hc.streamlit.app/)**
-The free host puts the app to sleep after 12 hours without visitors. If you see a sleep screen,
-click the button and wait about a minute. The online demo has no AI model, so it shows the ready text.
-
-![Dashboard](docs/images/dashboard.png)
-
 <details>
-<summary><b>🇹🇷 Türkçe özet</b></summary>
+<summary><b>📌 Türkçe özet için tıklayın</b> (30 saniyede okunur)</summary>
 
 **Ne yapıyor?** Bir bankanın mevduat faizlerini her hafta belirlemesine yardımcı olan bir karar destek uygulaması. Faizi kendisi belirlemiyor, **öneri** sunuyor.
 
@@ -37,6 +25,18 @@ click the button and wait about a minute. The online demo has no AI model, so it
 Bağımsız ve eğitim amaçlı bir projedir. Sadece herkese açık veriler ve hayali bir banka kullanılmıştır; herhangi bir bankayla bağlantısı yoktur ve yatırım tavsiyesi değildir.
 
 </details>
+
+A tool that helps a bank choose its deposit rates every week.
+
+It uses public data from the Central Bank of the Republic of Türkiye (CBRT).
+It suggests a rate for each deposit term and explains the advice in simple English.
+An AI model writes the explanation, and the code checks every number before anyone sees it.
+
+**Live demo: [deposit-pricing-copilot-hc.streamlit.app](https://deposit-pricing-copilot-hc.streamlit.app/)**
+The free host puts the app to sleep after 12 hours without visitors. If you see a sleep screen,
+click the button and wait about a minute. The online demo has no AI model, so it shows the ready text.
+
+![Dashboard](docs/images/dashboard.png)
 
 > This is an independent, educational project. It uses only public data and a made-up bank
 > ("Örnek Banka"). It is not connected to any bank and it is not financial advice.
