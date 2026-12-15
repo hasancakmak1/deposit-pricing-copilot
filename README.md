@@ -72,6 +72,10 @@ and how customers react to its rates.
 | 6. AI explanation | How do we explain the advice? | Local AI model + a checker + a ready text as backup |
 | 7. API and dashboard | How do people use it? | FastAPI + Streamlit |
 
+![Scenario tab](docs/images/scenario.png)
+*The Scenario tab: if the CBRT funding cost falls by 1 point, market deposit rates follow over the next
+four weeks, and the recommended average rate drops from 43.57% to 42.80%.*
+
 ## Key findings
 
 I studied 32 policy rate changes since 2011 and 15 years of weekly data.
