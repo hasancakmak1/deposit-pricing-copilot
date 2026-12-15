@@ -17,6 +17,27 @@ click the button and wait about a minute. The online demo has no AI model, so it
 
 ![Dashboard](docs/images/dashboard.png)
 
+<details>
+<summary><b>🇹🇷 Türkçe özet</b></summary>
+
+**Ne yapıyor?** Bir bankanın mevduat faizlerini her hafta belirlemesine yardımcı olan bir karar destek uygulaması. Faizi kendisi belirlemiyor, **öneri** sunuyor.
+
+**Nasıl çalışıyor?**
+- Her cumartesi TCMB'nin herkese açık verilerini (EVDS) **otomatik** olarak indiriyor.
+- Mevduat faizlerinin TCMB'nin fonlama maliyetini ne kadar ve ne hızla takip ettiğini tahmin ediyor.
+- Bankanın ihtiyaç duyduğu fonu **en düşük maliyetle** toplayan faizleri (1 ay – 1 yıl vade) bir optimizasyon modeliyle hesaplıyor.
+- Bilgisayarda yerel çalışan bir yapay zeka modeli öneriyi sade bir dille açıklıyor. Yapay zekanın yazdığı **her rakam, yön ve uyarı kodla kontrol ediliyor**; bir hata bulunursa her zaman doğru olan hazır metin gösteriliyor.
+
+**Öne çıkan bulgular:** Fonlama maliyetindeki bir değişikliğin yaklaşık %64'ü aynı hafta, %93'ü üç hafta içinde 3 aylık mevduat faizine yansıyor. Bankalar faiz indirimlerini artışlardan daha hızlı yansıtıyor: bir hafta sonra indirimin %89'u, artışın ise %54'ü yansımış oluyor.
+
+**Kullanılan araçlar:** Python, pandas, DuckDB, SciPy (optimizasyon), FastAPI, Streamlit, Ollama (yerel yapay zeka), GitHub Actions (otomatik veri güncelleme ve testler), 122 otomatik test.
+
+**Canlı demo:** [deposit-pricing-copilot-hc.streamlit.app](https://deposit-pricing-copilot-hc.streamlit.app/)
+
+Bağımsız ve eğitim amaçlı bir projedir. Sadece herkese açık veriler ve hayali bir banka kullanılmıştır; herhangi bir bankayla bağlantısı yoktur ve yatırım tavsiyesi değildir.
+
+</details>
+
 > This is an independent, educational project. It uses only public data and a made-up bank
 > ("Örnek Banka"). It is not connected to any bank and it is not financial advice.
 
@@ -176,4 +197,4 @@ I built this project as an Industrial Engineering student. An AI assistant helpe
 and explanations. I checked every step with tests and real data, and I recorded the mistakes I found
 in the AI's code in [AI_LOG.md](AI_LOG.md).
 
-**Author:** Hasan Çakmak, Industrial Engineering, Marmara University
+**Author:** Hasan Çakmak, Industrial Engineering, Marmara University
