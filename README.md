@@ -6,7 +6,7 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 <details>
-<summary><b>📌 Türkçe özet için tıklayın</b> (30 saniyede okunur)</summary>
+<summary><b>📌 Türkçe özet için tıklayın</b></summary>
 
 **Ne yapıyor?** Bir bankanın mevduat faizlerini her hafta belirlemesine yardımcı olan bir karar destek uygulaması. Faizi kendisi belirlemiyor, **öneri** sunuyor.
 
